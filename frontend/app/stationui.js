@@ -5145,7 +5145,7 @@ const StationUI = typeof document === 'undefined' ? {} : (() => {
     { id: 'ollama',        name: 'OLLAMA',            endpoint: '127.0.0.1:11434/v1',         blurb: 'local models', live: true },
     { id: 'gx10-glm-fast', name: 'GX10 GLM · FAST',   endpoint: 'fixed local Ollama service',  blurb: 'responsive local model', live: true },
     { id: 'gx10-glm-reasoning', name: 'GX10 GLM · REASONING', endpoint: 'fixed local Ollama service', blurb: 'thinking local model', live: true },
-    { id: 'gx10-glm',      name: 'GX10 GLM · DEEP',   endpoint: 'fixed local Colibri service', blurb: 'deep local model', live: true },
+    { id: 'gx10-glm',      name: 'GX10 MISTRAL · DEEP', endpoint: 'fixed local Ollama service', blurb: 'deep local model', live: true },
     { id: 'claude-cli',    name: 'CLAUDE CODE',       endpoint: 'local `claude` command',     blurb: 'your Claude subscription', live: true },
     { id: 'custom',        name: 'CUSTOM',            endpoint: 'any /v1 base URL',           blurb: 'bring your endpoint', live: true }
   ];

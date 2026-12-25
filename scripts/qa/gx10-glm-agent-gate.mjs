@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Live, commit-bound safety gate for enabling GX10 GLM agent tools in StarNet. */
+/* Live, commit-bound safety gate for enabling GX10 Deep (Mistral 5 Nano) agent tools in StarNet. */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -8,9 +8,9 @@ import { execFileSync } from 'node:child_process';
 import { request } from 'node:http';
 
 const PROVIDER_ID = 'gx10-glm';
-const MODEL_ID = 'glm-5.2-colibri-e8-iq3';
-const BASE_URL = 'http://127.0.0.1:11435/v1';
-const PROFILE_VERSION = 1;
+const MODEL_ID = 'mistral-5-nano:latest';
+const BASE_URL = 'http://127.0.0.1:11434/v1';
+const PROFILE_VERSION = 2;
 const receiptPath = process.env.STARNET_GX10_GLM_AGENT_RECEIPT
   || path.join(os.homedir(), '.local', 'state', 'starnet', 'gx10-glm-agent-ready.json');
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
@@ -63,11 +63,11 @@ async function jsonFetch(route, init = {}, timeoutMs = 10800000) {
   });
 }
 
-function completion(messages, tools, toolChoice = 'auto', maxTokens = 256) {
+function completion(messages, tools, toolChoice = 'auto', maxTokens = 1024) {
   return jsonFetch('/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MODEL_ID, messages, tools, tool_choice: toolChoice, temperature: 0, max_tokens: maxTokens })
+    body: JSON.stringify({ model: MODEL_ID, messages, tools, tool_choice: toolChoice, temperature: 0, reasoning_effort: 'high', max_tokens: maxTokens })
   });
 }
 
@@ -142,12 +142,12 @@ async function run() {
   checks.cancellation = true;
 
   writeReceipt(true);
-  console.log('GX10 GLM agent gate passed for StarNet commit ' + starnetCommit.slice(0, 12));
+  console.log('GX10 Deep agent gate passed for StarNet commit ' + starnetCommit.slice(0, 12));
   console.log('Readiness receipt: ' + receiptPath);
 }
 
 run().catch(error => {
   try { writeReceipt(false, error?.message || error); } catch (_) {}
-  console.error('GX10 GLM agent gate failed: ' + String(error?.message || error));
+  console.error('GX10 Deep agent gate failed: ' + String(error?.message || error));
   process.exitCode = 1;
 });

@@ -1046,6 +1046,9 @@
     // Catalog capability wins when it exists; otherwise fall back to the provider profile's assertion
     // (e.g. Perplexity documents no function calling). null = genuinely unknown, never a guess.
     function supportsTools(id) {
+      // A fixed-model profile runs its own model whatever id a saved agent asks for, so its tool policy (including a
+      // closed readiness gate) answers for every id; a stale id's own Ollama facts must not open it.
+      if (fixedModel && profileSupportsTools !== null) return profileSupportsTools;
       const m = findModel(id);
       if (m && typeof m.supportsTools === 'boolean') return m.supportsTools;
       const f = nativeWire ? knownFacts.get(String(id || '')) : null;

@@ -623,11 +623,12 @@
       order: 58
     },
     {
+      // The id predates the current model. Saved stations and crews persist it, so it stays stable.
       id: 'gx10-glm',
       aliases: ['glm-colibri', 'gx10-colibri'],
-      name: 'GX10 GLM · Deep',
-      label: 'GX10 GLM · DEEP',
-      endpoint: '127.0.0.1:11435/v1',
+      name: 'GX10 Mistral · Deep',
+      label: 'GX10 MISTRAL · DEEP',
+      endpoint: '127.0.0.1:11434/v1',
       blurb: 'deep local GX10 quality model',
       live: true,
       adapter: 'openai-compatible',
@@ -635,27 +636,34 @@
       authType: 'none',
       keyRequired: false,
       modelsRequireAuth: false,
-      baseUrl: 'http://127.0.0.1:11435/v1',
+      baseUrl: 'http://127.0.0.1:11434/v1',
+      fixedModel: 'mistral-5-nano:latest',
       modelsPath: '/models',
-      defaultReasoningEffort: 'none',
+      defaultReasoningEffort: 'high',
+      fixedReasoningEffort: 'high',
       unmetered: true,
       credentialPool: false,
       // Chat is always available. Agent tools turn on only after the live QA script writes a receipt
       // bound to this StarNet commit, profile version, model id, and fixed endpoint.
       supportsTools: false,
       agentToolsAfterReceipt: true,
-      agentReadinessProfileVersion: 1,
+      agentReadinessProfileVersion: 2,
       supportsReasoning: true,
-      wireReasoningEffort: false,
+      wireReasoningEffort: true,
       connectTimeoutMs: 300000,
-      maxOutputTokens: 2048,
+      maxOutputTokens: 4096,
+      maxChatOutputTokens: 1024,
+      nativeOllama: true,
+      maxCtx: 131072,
       staticModels: [
         {
-          id: 'glm-5.2-colibri-e8-iq3',
-          name: 'GLM 5.2 Colibri',
-          context_length: 16384,
+          id: 'mistral-5-nano:latest',
+          name: 'Mistral 5 Nano · Deep',
+          context_length: 131072,
           supportsTools: false,
-          supportsReasoning: true
+          supportsReasoning: true,
+          reasoningEfforts: ['high'],
+          defaultReasoningLevel: 'high'
         }
       ],
       order: 59

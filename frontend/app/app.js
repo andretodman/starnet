@@ -845,7 +845,7 @@ const App = (() => {
       ollama: 'OLLAMA',
       'gx10-glm-fast': 'GX10 GLM · FAST',
       'gx10-glm-reasoning': 'GX10 GLM · REASONING',
-      'gx10-glm': 'GX10 GLM · DEEP',
+      'gx10-glm': 'GX10 MISTRAL · DEEP',
       'claude-cli': 'CLAUDE CODE',
       custom: 'CUSTOM'
     };
@@ -1666,7 +1666,7 @@ const App = (() => {
     ollama: ['qwen3:8b', 'llama3.1', 'qwen2.5-coder', 'mistral'],
     'gx10-glm-fast': ['glm-4.7-flash:latest'],
     'gx10-glm-reasoning': ['glm-4.7-flash:latest'],
-    'gx10-glm': ['glm-5.2-colibri-e8-iq3'],
+    'gx10-glm': ['mistral-5-nano:latest'],
     'claude-cli': ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-4-5-20251001'],   // [0] = the default pick; the live catalog adds the rest
     openrouter: ['gpt-5.5', 'anthropic/claude-sonnet-4.6', 'anthropic/claude-opus-4.8', 'openai/gpt-5', 'google/gemini-2.5-pro'],
     // #93: STARNET MANAGED's catalog is the routed vendor/model lineup — a bare 'gpt-5.5' (the openrouter row it used

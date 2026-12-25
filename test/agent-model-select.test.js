@@ -20,7 +20,7 @@ A.ok(/async function computeCatalog\(/.test(dock), 'computeCatalog fans out acro
 A.ok(/labels:\s*\{/.test(dock) && /efforts:\s*\{/.test(dock), 'ModelDock exposes label + effort helpers for reuse');
 A.ok(/'gx10-glm-fast':\s*'GX10 GLM · FAST'/.test(dock)
   && /'gx10-glm-reasoning':\s*'GX10 GLM · REASONING'/.test(dock)
-  && /'gx10-glm':\s*'GX10 GLM · DEEP'/.test(dock)
+  && /'gx10-glm':\s*'GX10 MISTRAL · DEEP'/.test(dock)
   && /'gx10-glm-fast'/.test(dock.match(/const ids = \[[^\]]+\]/)?.[0] || ''),
   'the shared model catalog includes Fast, Reasoning, and Deep GX10 GLM providers');
 A.eq(ModelDock._internals.selectorLabel('anthropic/claude-haiku-4.5', 'medium'),

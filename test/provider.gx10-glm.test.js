@@ -12,12 +12,16 @@ const source = file => fs.readFileSync(path.join(root, file), 'utf8');
 module.exports = (async () => {
   const profile = registry.getProviderProfile('gx10-glm');
   A.ok(profile, 'GX10 GLM is registered');
-  A.eq(profile.name, 'GX10 GLM · Deep', 'operator-facing Deep name is exact');
-  A.eq(profile.baseUrl, 'http://127.0.0.1:11435/v1', 'named profile uses fixed loopback endpoint');
+  A.eq(profile.name, 'GX10 Mistral · Deep', 'operator-facing Deep name is exact');
+  A.eq(profile.baseUrl, 'http://127.0.0.1:11434/v1', 'Deep uses fixed loopback Ollama');
   A.eq(profile.authType, 'none', 'named profile is keyless');
   A.eq(profile.keyRequired, false, 'named profile never asks for a key');
   A.eq(profile.modelsPath, '/models', 'named profile discovers OpenAI-compatible models');
-  A.eq(profile.maxOutputTokens, 2048, 'named profile caps output at the verified Colibri limit');
+  A.eq(profile.maxOutputTokens, 4096, 'named profile caps output');
+  A.eq(profile.staticModels[0].id, 'mistral-5-nano:latest', 'Deep pins Mistral 5 Nano');
+  A.eq(profile.fixedModel, 'mistral-5-nano:latest', 'Deep never runs another installed model');
+  A.eq(profile.fixedReasoningEffort, 'high', 'Deep forces native thinking on');
+  A.eq(profile.staticModels[0].supportsTools, false, 'Deep model tools fail closed until the readiness receipt matches');
   A.eq(profile.connectTimeoutMs, 300000, 'named profile permits a long local cold start');
   A.eq(profile.supportsTools, false, 'tools fail closed until the readiness receipt matches');
   A.ok(profile.agentToolsAfterReceipt, 'profile declares the explicit receipt gate');
@@ -43,7 +47,7 @@ module.exports = (async () => {
     const fetch = async (url, init) => {
       if (url.endsWith('/v1/models')) {
         return new Response(JSON.stringify({ data: [
-          { id: 'glm-4.7-flash:latest' }, { id: 'qwen3:8b' }
+          { id: 'glm-4.7-flash:latest' }, { id: 'mistral-5-nano:latest' }, { id: 'qwen3:8b' }
         ] }), { status: 200 });
       }
       if (url.endsWith('/api/show')) {
@@ -68,7 +72,7 @@ module.exports = (async () => {
       messages: [{ role: 'user', content: 'Reply OK.' }],
       isTask: true
     })) {}
-    return { requestBody, models };
+    return { requestBody, models, staleModelTools: provider.supportsTools('qwen3:8b'), pinnedModelTools: provider.supportsTools('mistral-5-nano:latest') };
   }
 
   const fastResult = await nativeRequest('gx10-glm-fast', 'high');
@@ -84,6 +88,21 @@ module.exports = (async () => {
   A.eq(reasoningWire.think, true, 'Reasoning keeps thinking on even when a stale agent setting asks for off');
   A.eq(reasoningWire.model, 'glm-4.7-flash:latest', 'Reasoning overrides a stale model with the installed Flash model ID');
 
+  const priorReceipt = process.env.STARNET_GX10_GLM_AGENT_RECEIPT;
+  process.env.STARNET_GX10_GLM_AGENT_RECEIPT = path.join(os.tmpdir(), 'starnet-glm-no-receipt-' + process.pid + '.json');
+  try {
+    const deepResult = await nativeRequest('gx10-glm', 'none');
+    A.eq(deepResult.models.map(m => m.id).join(','), 'mistral-5-nano:latest', 'Deep hides unrelated Ollama models');
+    A.eq(deepResult.models[0].supportsTools, false, 'Deep advertises no tools without a receipt even when Ollama reports them');
+    A.eq(deepResult.pinnedModelTools, false, 'Deep refuses tool runs without a receipt');
+    A.eq(deepResult.staleModelTools, false, 'a stale saved model id cannot open the closed tool gate');
+    A.eq(deepResult.requestBody.think, true, 'Deep keeps thinking on even when a stale agent setting asks for off');
+    A.eq(deepResult.requestBody.model, 'mistral-5-nano:latest', 'Deep overrides a stale model with the installed Mistral model ID');
+  } finally {
+    if (priorReceipt == null) delete process.env.STARNET_GX10_GLM_AGENT_RECEIPT;
+    else process.env.STARNET_GX10_GLM_AGENT_RECEIPT = priorReceipt;
+  }
+
   for (const file of ['frontend/index.html', 'frontend/agent-station-demo.html']) {
     for (const id of ['gx10-glm-fast', 'gx10-glm-reasoning', 'gx10-glm']) {
       A.ok(source(file).includes('data-prov="' + id + '"'), file + ' exposes ' + id + ' in the provider picker');
@@ -92,7 +111,7 @@ module.exports = (async () => {
   const app = source('frontend/app/app.js');
   A.ok(app.includes("'gx10-glm-fast': ['glm-4.7-flash:latest']"), 'Fast offline fallback pins Flash');
   A.ok(app.includes("'gx10-glm-reasoning': ['glm-4.7-flash:latest']"), 'Reasoning offline fallback pins Flash');
-  A.ok(app.includes("'gx10-glm': ['glm-5.2-colibri-e8-iq3']"), 'Deep offline fallback pins Colibri');
+  A.ok(app.includes("'gx10-glm': ['mistral-5-nano:latest']"), 'Deep offline fallback pins Mistral');
   for (const file of ['frontend/app/modeldock.js', 'frontend/app/stationui.js']) {
     const ui = source(file);
     A.ok(ui.includes('gx10-glm-fast') && ui.includes('gx10-glm-reasoning') && ui.includes('gx10-glm'), file + ' exposes all named GX10 choices');
